@@ -1,0 +1,6 @@
+static/uploads/
+__pycache__/
+*.pyc
+.github/
+.venv/
+venv/

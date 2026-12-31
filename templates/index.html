@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>FaceMood - Deteksi Ekspresi Wajah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FaceMood beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-3.5 7.25a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25Zm7 0a1.25 1.25 0 1 1-1.25 1.25 1.25 1.25 0 0 1 1.25-1.25Zm1.2 6.1a6.5 6.5 0 0 1-9.4 0 1 1 0 0 1 1.44-1.38 4.5 4.5 0 0 0 6.52 0 1 1 0 1 1 1.44 1.38Z"/></svg>
+      </span>
+      <span>Face<span>Mood</span></span>
+    </a>
+    <div class="status-pill"><span></span> Sistem Aktif</div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">AI EXPRESSION ANALYSIS</p>
+      <h1>Deteksi ekspresi wajah <span>secara instan.</span></h1>
+      <p class="hero-copy">Unggah foto atau gunakan kamera untuk mengenali ekspresi netral, marah, sedih, dan bahagia.</p>
+    </section>
+
+    <section class="detector-grid">
+      <article class="panel upload-panel">
+        <div class="panel-heading">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3"/></svg>
+          </div>
+          <div>
+            <p class="step">METODE 01</p>
+            <h2>Unggah Gambar</h2>
+          </div>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="imageUpload">
+          <input type="file" id="imageUpload" accept="image/jpeg,image/png,image/webp">
+          <img id="previewImage" alt="Pratinjau gambar yang dipilih">
+          <div class="dropzone-empty" id="dropzoneEmpty">
+            <span class="upload-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3"/></svg>
+            </span>
+            <strong>Pilih atau jatuhkan foto</strong>
+            <small>JPEG, PNG, atau WEBP</small>
+          </div>
+        </label>
+
+        <button class="primary-button" id="uploadButton" type="button" disabled>
+          <span>Deteksi Ekspresi</span>
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div class="result-card" id="uploadResultCard" aria-live="polite">
+          <span class="result-label">HASIL DETEKSI</span>
+          <strong id="uploadResult">Belum ada hasil</strong>
+        </div>
+      </article>
+
+      <article class="panel camera-panel">
+        <div class="panel-heading">
+          <div class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 10l4.5-2.5v9L15 14m-11-4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
+          </div>
+          <div>
+            <p class="step">METODE 02</p>
+            <h2>Deteksi Kamera</h2>
+          </div>
+          <button class="camera-toggle" id="cameraToggle" type="button" aria-label="Aktifkan kamera">
+            <span id="cameraToggleDot"></span>
+            <span id="cameraToggleText">Aktifkan</span>
+          </button>
+        </div>
+
+        <div class="camera-frame" id="cameraFrame">
+          <video id="video" autoplay muted playsinline></video>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <span class="camera-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M15 10l4.5-2.5v9L15 14m-11-4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
+            </span>
+            <strong>Kamera belum aktif</strong>
+            <small>Tekan aktifkan untuk memulai</small>
+          </div>
+          <div class="camera-status" id="cameraStatus" hidden>
+            <span></span><b>LIVE</b>
+          </div>
+        </div>
+        <canvas id="canvas" width="480" height="360" hidden></canvas>
+
+        <div class="result-card webcam-result" id="webcamResultCard" aria-live="polite">
+          <span class="result-label">EKSPRESI SAAT INI</span>
+          <strong id="webcamResult">Menunggu kamera</strong>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
